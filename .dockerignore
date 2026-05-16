@@ -1,0 +1,38 @@
+# ── Git ──────────────────────────────────────────────────────────────
+.git
+.gitignore
+
+# ── Build artifacts (solo necesitamos target/*.jar) ──────────────────
+target/classes
+target/test-classes
+target/surefire-reports
+target/site
+
+# ── Código fuente (ya compilado en el JAR) ───────────────────────────
+src/
+
+# ── Configuración de IDE ──────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# ── Maven wrappers ────────────────────────────────────────────────────
+.mvn/
+mvnw
+mvnw.cmd
+
+# ── Documentación ────────────────────────────────────────────────────
+docs/
+*.md
+README*
+
+# ── CI/CD (no necesario en la imagen) ───────────────────────────────
+Jenkinsfile
+docker-compose*.yml
+.dockerignore
+
+# ── OS ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

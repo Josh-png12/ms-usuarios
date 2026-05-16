@@ -1,0 +1,18 @@
+@startuml usuario-microservice-diagram
+
+package "Usuarios Microservice" {
+    [Spring Boot Application] as app
+    [Controller Layer] as controller
+    [Service Layer] as service
+    [Repository Layer] as repository
+    [MySQL Database] as db
+
+    app --> controller
+    controller --> service
+    service --> repository
+    repository --> db
+}
+
+@enduml
+// This diagram represents the architecture of the Usuarios Microservice, showing the layers and their interactions.
+// The Spring Boot Application serves as the entry point, with the Controller Layer handling HTTP requests,

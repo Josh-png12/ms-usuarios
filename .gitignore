@@ -1,0 +1,36 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+
+# Spring Boot Dev
+*.orig
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Entornos locales — NUNCA commitear credenciales
+application-local.properties
+application-dev.properties
+
+# Documentos personales que NO deben estar en el repositorio
+# ACCIÓN REQUERIDA: Eliminar del historial Git con:
+# git filter-branch --force --index-filter \
+#   'git rm --cached --ignore-unmatch "src/main/resources/data/*.pdf"' \
+#   --prune-empty --tag-name-filter cat -- --all
+src/main/resources/data/*.pdf
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/

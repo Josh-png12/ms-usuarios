@@ -1,0 +1,70 @@
+version: '3.8'
+
+# ════════════════════════════════════════════════════════════════════
+# Stack de desarrollo local para ms-usuarios
+# Uso: docker-compose up -d
+# ════════════════════════════════════════════════════════════════════
+
+services:
+
+  # ── MySQL 8 ──────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: dan-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: dan
+      MYSQL_USER: danuser
+      MYSQL_PASSWORD: danpassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+      TZ: UTC
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Eureka Server ─────────────────────────────────────────────────
+  # Comentar si no tienes una imagen local de Eureka
+  # eureka:
+  #   image: dan-eureka:latest
+  #   container_name: dan-eureka
+  #   ports:
+  #     - "8761:8761"
+
+  # ── ms-usuarios ───────────────────────────────────────────────────
+  ms-usuarios:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ms-usuarios
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/dan?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: danuser
+      DB_PASS: danpassword
+      JWT_SECRET: dev-secret-key-minimo-32-caracteres-reemplazar-en-prod
+      GRAYLOG_HOST: localhost
+      # EUREKA_URL: http://eureka:8761/eureka/
+    ports:
+      - "8080:8080"
+      - "8081:8081"   # Management / Actuator
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  mysql-data:
+    driver: local

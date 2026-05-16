@@ -1,0 +1,48 @@
+<configuration>
+
+  <!--
+    Logback configurado con springProperty para leer host/puerto de Graylog
+    desde application.properties — nunca hardcodeado como localhost.
+    Funciona correctamente en contenedores Docker/Kubernetes.
+  -->
+
+  <!-- Leer desde application.properties con fallback a localhost (desarrollo) -->
+  <springProperty scope="context" name="graylogHost"
+      source="logging.gelf.host" defaultValue="localhost"/>
+  <springProperty scope="context" name="graylogPort"
+      source="logging.gelf.port" defaultValue="12201"/>
+  <springProperty scope="context" name="appName"
+      source="spring.application.name" defaultValue="ms-usuarios"/>
+
+  <!-- ── Consola ──────────────────────────────────────────────────────────── -->
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%green(%date{yyyy-MM-dd HH:mm:ss}) %highlight(%-5level) [%15.15thread] %cyan(%-40.40logger{39}) : %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <!-- ── Graylog GELF TCP ─────────────────────────────────────────────────── -->
+  <appender name="GELF" class="de.siegmar.logbackgelf.GelfTcpAppender">
+    <graylogHost>${graylogHost}</graylogHost>
+    <graylogPort>${graylogPort}</graylogPort>
+    <connectTimeout>15000</connectTimeout>
+    <socketTimeout>5000</socketTimeout>
+    <reconnectInterval>300</reconnectInterval>
+    <maxRetries>2</maxRetries>
+    <retryDelay>3000</retryDelay>
+    <poolSize>2</poolSize>
+    <poolMaxWaitTime>5000</poolMaxWaitTime>
+    <poolMaxIdleTime>300</poolMaxIdleTime>
+    <encoder class="de.siegmar.logbackgelf.GelfEncoder">
+        <originHost>${HOSTNAME:-unknown}</originHost>
+        <includeRawMessage>false</includeRawMessage>
+        <includeKeyValues>true</includeKeyValues>
+        <includeMarker>true</includeMarker>
+        <includeMdcData>true</includeMdcData>
+        <includeCallerData>false</includeCallerData>
+        <includeRootCauseData>true</includeRootCauseData>
+        <includeLevelName>true</includeLevelName>
+        <shortPatternLayout class="ch.qos.logback.classic.PatternLayout">
+            <pattern>%m%nopex</pattern>
+        </shortPatternLayo
